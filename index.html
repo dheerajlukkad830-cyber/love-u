@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#030508">
+<title>LOVE U — A Thousand Languages</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030508;color:#e8d9ad}
+body{font-family:Georgia,serif}.stage{position:relative;width:100%;height:100%;min-height:440px;background:radial-gradient(ellipse at 50% 54%,#102019 0,#080e0d 38%,#030508 78%);overflow:hidden}
+canvas{width:100%;height:100%;display:block}.top{position:absolute;top:clamp(20px,4vh,42px);left:50%;transform:translateX(-50%);font:10px Arial,sans-serif;letter-spacing:.42em;color:#c4b887;opacity:.8;white-space:nowrap}.sub{position:absolute;bottom:clamp(28px,5vh,52px);left:50%;transform:translateX(-50%);font-style:italic;font-size:clamp(12px,1.8vw,17px);letter-spacing:.12em;color:#b2b99a;white-space:nowrap;text-shadow:0 0 15px #c3b96a66}.actions{position:absolute;right:20px;bottom:17px}.actions button{border:1px solid #a79b6277;border-radius:24px;background:#0b130fe8;color:#e6d7a7;padding:9px 15px;font:11px Arial,sans-serif;letter-spacing:.1em;cursor:pointer}.actions button:hover{background:#1b2b20}.grain{position:absolute;inset:0;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media(max-width:520px){.top{font-size:9px;letter-spacing:.3em}.sub{bottom:65px}.actions{right:12px;bottom:12px}}
+</style></head>
+<body><main class="stage"><canvas id="c"></canvas><div class="grain"></div><div class="top">A THOUSAND WAYS TO SAY IT</div><div class="sub">every language, one feeling</div><div class="actions"><button id="again">↻ &nbsp;REPLAY</button></div></main>
+<script>
+(()=> {
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+let W=0,H=0,D=1,start=performance.now();
+const phrases=['LOVE U','TE AMO','JE T’AIME','愛してる','사랑해','मैं तुमसे प्यार करता हूँ','我爱你','أحبك','TI AMO','ICH LIEBE DICH','EU TE AMO','Я ТЕБЯ ЛЮБЛЮ','Σ’ΑΓΑΠΩ','SENI SEVIYORUM','NAKUPENDA','ฉันรักคุณ','Mahal kita','ฉรักคุณ','Я ЛЮБЛЮ ТЕБЯ','愛してるよ'];
+const palette=['#f7d36d','#e9ad42','#fff0a4','#c8d98b','#8dc9b1','#e9c3d4','#f4e6c4'];
+const rnd=(a,b)=>a+Math.random()*(b-a), ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+function resize(){D=Math.min(devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0);build()}
+addEventListener('resize',resize);
+let particles=[],stars=[];
+function add(x,y,kind='gold',size=8,rot=0){let i=particles.length;particles.push({x,y,ox:rnd(-W*.48,W*1.48),oy:rnd(-H*.4,H*1.4),phrase:phrases[i%phrases.length],color:kind==='green'?['#83a77a','#b6c78a','#527e67'][i%3]:kind==='pink'?['#f3d18b','#d9a9b6','#fff0b5'][i%3]:palette[i%palette.length],size,rot,delay:rnd(0,1.1),phase:rnd(0,6.28),kind})}
+function build(){particles=[];stars=Array.from({length:150},()=>({x:rnd(0,W),y:rnd(0,H),r:rnd(.4,1.5),p:rnd(0,6)}));
+let unit=Math.min(W/520,H/720),cx=W*.5,by=H*.79;
+const flowers=[[-.19,-.19,.62],[-.07,-.27,.77],[.09,-.25,.73],[.21,-.16,.6],[-.23,-.06,.52],[.01,-.11,.88],[.2,.005,.54],[-.105,.04,.58]];
+// stems and leaves first; all are made of multilingual text glyphs
+flowers.forEach(([fx,fy,r],j)=>{let x=cx+fx*220*unit,y=by+fy*210*unit;
+for(let k=0;k<48;k++){let t=k/47;add(cx+(x-cx)*t+rnd(-2,2)*unit,by+(y-by)*t,'green',rnd(6,9)*unit,rnd(-.15,.15))}
+for(let side of [-1,1])for(let k=0;k<23;k++){let t=k/22,xx=x+side*(10+42*t)*unit,yy=by+(y-by)*.55+(t*18)*unit+Math.sin(t*Math.PI)*-7*unit;add(xx,yy,'green',rnd(6,9)*unit,side*.3)}
+});
+// sunflower petals and centres, text distributed in petal silhouettes
+flowers.forEach(([fx,fy,r],j)=>{let x=cx+fx*220*unit,y=by+fy*210*unit,rad=35*r*unit;
+for(let p=0;p<18;p++){let a=p*Math.PI*2/18;for(let k=0;k<13;k++){let t=k/12,rr=rad*(.48+.58*t),side=(rnd(-.11,.11))*rad;let px=x+Math.cos(a)*rr+Math.cos(a+Math.PI/2)*side,py=y+Math.sin(a)*rr+Math.sin(a+Math.PI/2)*side;add(px,py,'gold',rnd(6,9)*unit,a)}}
+for(let k=0;k<78;k++){let a=k*2.399,r0=Math.sqrt(k/78)*rad*.43;add(x+Math.cos(a)*r0,y+Math.sin(a)*r0,'gold',rnd(6,8)*unit,a)}
+});
+// wrapper: text follows a tapered bouquet-paper outline and diagonal weave
+for(let row=0;row<14;row++){let t=row/13,y=by+(-85+125*t)*unit,half=(35+38*t)*unit;for(let col=0;col<15;col++){let x=cx-half+2*half*col/14;add(x,y+(col%2)*2*unit,'pink',rnd(6,8)*unit,.15)}}
+for(let i=0;i<110;i++){let t=i/109,x=cx+(t-.5)*145*unit,y=by-75*unit+t*116*unit;add(x,y,'pink',rnd(6,8)*unit,.55)}
+// bow loops and ribbon tails
+for(let side of [-1,1]){for(let i=0;i<42;i++){let a=i/41*Math.PI*2,x=cx+side*(9+24*Math.sin(a))*unit,y=by-3*unit+17*Math.cos(a)*unit;add(x,y,'gold',rnd(6,8)*unit,a)}for(let i=0;i<32;i++){let t=i/31;add(cx+side*(4+17*t)*unit,by+12*unit+48*t*unit,'gold',rnd(6,8)*unit,side*.4)}}
+// butterfly, two text-built wings using filled elliptical silhouettes
+let bx=W*.75,by2=H*.31;
+for(let side of [-1,1]){for(let i=0;i<80;i++){let a=rnd(0,Math.PI*2),rr=Math.sqrt(Math.random()),xx=side*(8+rr*35*Math.cos(a))*unit,yy=rr*22*Math.sin(a)*unit;add(bx+xx,by2+yy,'green',rnd(6,8)*unit,side*.2)}}
+for(let i=0;i<30;i++)add(bx+rnd(-2,2)*unit,by2+rnd(-12,12)*unit,'gold',rnd(6,8)*unit,0);
+}
+function draw(now){let t=(now-start)/1000;ctx.clearRect(0,0,W,H);
+let bg=ctx.createRadialGradient(W*.5,H*.55,5,W*.5,H*.55,Math.max(W,H)*.72);bg.addColorStop(0,'#11251b');bg.addColorStop(.55,'#07100e');bg.addColorStop(1,'#020407');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+stars.forEach(s=>{ctx.globalAlpha=.18+.35*(.5+.5*Math.sin(t+s.p));ctx.fillStyle='#b9c7a0';ctx.fillRect(s.x,s.y,s.r,s.r)});ctx.globalAlpha=1;
+const unit=Math.min(W/520,H/720),cx=W*.5,by=H*.79;
+particles.forEach((p,i)=>{let progress=ease((t-1.0-p.delay*.28)/4.5),float=Math.sin(t*1.3+p.phase)*1.6;let x=p.ox+(p.x-p.ox)*progress,y=p.oy+(p.y-p.oy)*progress+float;
+let alpha=.12+.88*progress;if(t>6)alpha*=.9+.1*Math.sin(t*2+p.phase);
+ctx.save();ctx.translate(x,y);ctx.rotate(p.rot+Math.sin(t*.7+p.phase)*.025);ctx.globalAlpha=alpha;ctx.font=`${Math.max(5,p.size)}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowBlur=progress>0.5?7:2;ctx.shadowColor=p.color;ctx.fillStyle=p.color;ctx.fillText(p.phrase,0,0);ctx.restore()});
+ctx.globalAlpha=1;
+// butterfly gently drifts once formed
+if(t>5){let bx=W*.75+Math.sin(t*.7)*W*.025,yy=H*.31+Math.cos(t*.9)*H*.018;ctx.save();ctx.globalAlpha=.65;ctx.shadowBlur=18;ctx.shadowColor='#a6e3c5';ctx.fillStyle='#ccebd1';ctx.font=`${9*unit}px Georgia`;ctx.fillText('LOVE U',bx,yy);ctx.restore()}
+requestAnimationFrame(draw)}
+resize();requestAnimationFrame(draw);
+document.getElementById('again').addEventListener('click',()=>{start=performance.now();build()});
+canvas.addEventListener('click',()=>{start=performance.now();build()});
+})();
+</script></body></html>
